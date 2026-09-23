@@ -1,0 +1,12 @@
+fastapi==0.141.1
+uvicorn[standard]==0.53.0
+sqlalchemy==2.0.54
+asyncpg==0.31.0
+fastapi-users[sqlalchemy]==15.0.5
+python-dotenv==1.2.3
+opencv-python-headless==5.0.0.93
+python-multipart==0.0.32
+
+# Added once CNN training starts:
+# torch
+# torchvision
