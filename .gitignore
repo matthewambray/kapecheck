@@ -24,3 +24,8 @@ Thumbs.db
 ml/datasets/
 ml/models/*.pth
 ml/_old*/
+
+echo.>> .gitignore
+echo ml/datasets/>> .gitignore
+echo ml/models/*.pth>> .gitignore
+echo ml/_old*/>> .gitignore
