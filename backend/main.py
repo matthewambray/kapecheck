@@ -6,6 +6,7 @@ from users import fastapi_users, auth_backend, current_active_user
 from schemas import UserRead, UserCreate
 from models import User
 from classify import router as classify_router
+from history import router as history_router
 
 app = FastAPI()
 
@@ -31,6 +32,7 @@ app.include_router(
     fastapi_users.get_register_router(UserRead, UserCreate), prefix="/auth", tags=["auth"]
 )
 app.include_router(classify_router, prefix="/api", tags=["classification"])
+app.include_router(history_router, prefix="/api", tags=["history"])
 
 
 @app.get("/")

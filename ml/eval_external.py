@@ -19,9 +19,9 @@ from PIL import Image
 from torchvision import transforms
 from torchvision.models import mobilenet_v2
 
-RAW_DIR = "datasets/bean_type_raw2"
+RAW_DIR = "datasets/bean_type_holdout"
 MODEL_PATH = "models/bean_type_model.pth"
-IMAGE_EXTENSIONS = ("*.jpg", "*.jpeg", "*.png", "*.JPG", "*.JPEG", "*.PNG")
+IMAGE_EXTENSIONS = ("*.jpg", "*.jpeg", "*.png")
 
 
 def map_class(folder_name):
