@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'constants/app_colors.dart';
 import 'screens/login_screen.dart';
+import 'screens/report_form_screen.dart';
 
 /// Root widget: app-wide theme and the first screen.
 class KapeCheckApp extends StatelessWidget {
@@ -20,6 +21,9 @@ class KapeCheckApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const LoginScreen(),
+      routes: {
+        '/report': (_) => const ReportFormScreen(),
+      },
     );
   }
 }

@@ -26,7 +26,10 @@ class ApiService {
   }) async {
     final response = await http.post(
       _uri(ApiConstants.register),
-      headers: {"Content-Type": "application/json"},
+      headers: {
+        "ngrok-skip-browser-warning": "true",
+        "Content-Type": "application/json"
+      },
       body: jsonEncode({
         "email": email,
         "username": username,
@@ -48,7 +51,10 @@ class ApiService {
   }) async {
     final response = await http.post(
       _uri(ApiConstants.login),
-      headers: {"Content-Type": "application/x-www-form-urlencoded"},
+      headers: {
+        "ngrok-skip-browser-warning": "true",
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
       body: {
         "username": email,
         "password": password,
@@ -75,6 +81,7 @@ class ApiService {
     final isPng = filename.toLowerCase().endsWith('.png');
     final request = http.MultipartRequest('POST', _uri(ApiConstants.classify))
       ..headers['Authorization'] = 'Bearer $token'
+      ..headers['ngrok-skip-browser-warning'] = 'true'
       ..files.add(
         http.MultipartFile.fromBytes(
           'file',
@@ -108,7 +115,10 @@ class ApiService {
   static Future<dynamic> _authedGet(String path, String token) async {
     final response = await http.get(
       _uri(path),
-      headers: {"Authorization": "Bearer $token"},
+      headers: {
+        "ngrok-skip-browser-warning": "true",
+        "Authorization": "Bearer $token"
+      },
     );
     if (response.statusCode == 200) {
       return jsonDecode(response.body);

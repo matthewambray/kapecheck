@@ -21,6 +21,11 @@ class _HomeScreenState extends State<HomeScreen> {
   int _index = 0;
 
   void _goTo(int index) {
+    // "Report a Problem" opens as its own screen through the named route.
+    if (index == 3) {
+      Navigator.pushNamed(context, '/report');
+      return;
+    }
     setState(() => _index = index);
   }
 

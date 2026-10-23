@@ -6,10 +6,13 @@ earlier 99%+ validation scores came from the same narrow source.
 
 Run from inside the ml/ folder, with the backend's venv active:
 
-    python eval_external.py
+    python eval_external.py datasets/extra_macro_test
+    python eval_external.py datasets/extra_phone_test
+    python eval_external.py datasets/bean_type_holdout models/bean_type_model.pth
 """
 
 import os
+import sys
 import glob
 from collections import defaultdict
 
@@ -19,9 +22,9 @@ from PIL import Image
 from torchvision import transforms
 from torchvision.models import mobilenet_v2
 
-RAW_DIR = "datasets/bean_type_holdout"
+RAW_DIR = "datasets/bean_type_raw2"
 MODEL_PATH = "models/bean_type_model.pth"
-IMAGE_EXTENSIONS = ("*.jpg", "*.jpeg", "*.png")
+IMAGE_EXTENSIONS = ("*.jpg", "*.jpeg", "*.png")  # Windows matching is case-insensitive
 
 
 def map_class(folder_name):
@@ -53,6 +56,12 @@ def find_images(folder):
 
 
 def main():
+    global RAW_DIR, MODEL_PATH
+    if len(sys.argv) > 1:
+        RAW_DIR = sys.argv[1]
+    if len(sys.argv) > 2:
+        MODEL_PATH = sys.argv[2]
+    print(f"Testing {RAW_DIR} with {MODEL_PATH}")
     model, class_names = load_model()
     print(f"Model classes: {class_names}")
 

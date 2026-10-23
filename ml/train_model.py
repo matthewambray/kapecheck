@@ -35,7 +35,8 @@ def build_dataloaders(data_dir, batch_size=32, val_split=0.2):
         transforms.RandomResizedCrop(224, scale=(0.7, 1.0)),
         transforms.RandomHorizontalFlip(),
         transforms.RandomRotation(20),
-        transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.2),
+        transforms.ColorJitter(brightness=0.4, contrast=0.4, saturation=0.4, hue=0.05),
+        transforms.RandomGrayscale(p=0.15),
         transforms.ToTensor(),
         normalize,
     ])

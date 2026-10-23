@@ -14,11 +14,17 @@ class AppSidebar extends StatelessWidget {
     required this.onLogout,
   });
 
-  static const List<String> titles = ['Dashboard', 'Classify Bean', 'History'];
+  static const List<String> titles = [
+    'Dashboard',
+    'Classify Bean',
+    'History',
+    'Report a Problem',
+  ];
   static const List<IconData> icons = [
     Icons.dashboard_outlined,
     Icons.add_a_photo_outlined,
     Icons.history,
+    Icons.flag_outlined,
   ];
 
   @override
