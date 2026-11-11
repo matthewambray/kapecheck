@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 
-/// Full-width green primary button with an optional loading spinner.
+/// Full-width primary button with an optional icon and loading spinner.
 class AppButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
@@ -20,7 +20,11 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const textStyle = TextStyle(color: Colors.white, fontWeight: FontWeight.bold);
+    const textStyle = TextStyle(
+      color: Colors.white,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 0.4,
+    );
 
     Widget content;
     if (isLoading) {
@@ -53,12 +57,13 @@ class AppButton extends StatelessWidget {
 
     return SizedBox(
       width: double.infinity,
-      height: 48,
+      height: 52,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.green,
-          disabledBackgroundColor: AppColors.green.withAlpha(120),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          disabledBackgroundColor: AppColors.green.withAlpha(110),
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         onPressed: onPressed,
         child: content,

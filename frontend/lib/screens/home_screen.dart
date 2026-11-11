@@ -81,11 +81,12 @@ class _HomeScreenState extends State<HomeScreen> {
       return Scaffold(
         appBar: AppBar(
           title: Text(AppSidebar.titles[_index]),
-          backgroundColor: AppColors.sidebarGreen,
+          backgroundColor: AppColors.roast,
           foregroundColor: Colors.white,
         ),
         drawer: Drawer(
-          backgroundColor: AppColors.sidebarGreen,
+          backgroundColor: AppColors.roast,
+          width: 260,
           child: AppSidebar(
             selectedIndex: _index,
             onSelect: (i) {

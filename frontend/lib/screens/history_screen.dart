@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
 import '../models/analysis.dart';
 import '../services/api_service.dart';
 import '../widgets/analysis_tile.dart';
@@ -60,10 +61,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text('History',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold)),
+                  style: TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                      letterSpacing: -0.3)),
               const SizedBox(height: 4),
               const Text('Your past classifications, newest first.',
-                  style: TextStyle(color: Colors.black54)),
+                  style: TextStyle(color: AppColors.muted)),
               const SizedBox(height: 20),
               if (_isLoading)
                 const Center(
@@ -86,7 +91,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     child: Padding(
                       padding: EdgeInsets.all(16),
                       child: Text('No classifications yet.',
-                          style: TextStyle(color: Colors.black54)),
+                          style: TextStyle(color: AppColors.muted)),
                     ),
                   ),
                 )

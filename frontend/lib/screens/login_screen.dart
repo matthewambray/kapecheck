@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         if (_errorMessage != null) ...[
           const SizedBox(height: 8),
-          Text(_errorMessage!, style: const TextStyle(color: Colors.red)),
+          Text(_errorMessage!, style: const TextStyle(color: AppColors.danger)),
         ],
         const SizedBox(height: 16),
         AppButton(
@@ -114,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
             Expanded(child: Divider()),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 8),
-              child: Text('or', style: TextStyle(color: Colors.black54)),
+              child: Text('or', style: TextStyle(color: AppColors.muted)),
             ),
             Expanded(child: Divider()),
           ],
@@ -146,7 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const Text(
               "Don't have an account? ",
-              style: TextStyle(color: Colors.black54),
+              style: TextStyle(color: AppColors.muted),
             ),
             GestureDetector(
               onTap: () => AppRoutes.toRegister(context),

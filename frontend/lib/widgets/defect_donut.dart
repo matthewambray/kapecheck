@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../constants/app_colors.dart';
 import '../constants/defect_categories.dart';
 
 /// Donut chart of defect counts, with the total in the middle.
@@ -25,9 +26,9 @@ class DefectDonut extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('$total',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.ink)),
               const Text('total',
-                  style: TextStyle(fontSize: 12, color: Colors.black54)),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
             ],
           ),
         ),
@@ -44,7 +45,7 @@ class _DonutPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = 26.0;
+    const stroke = 22.0;
     final rect = Rect.fromLTWH(
       stroke / 2,
       stroke / 2,
@@ -56,7 +57,7 @@ class _DonutPainter extends CustomPainter {
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = stroke
-      ..color = const Color(0x14000000);
+      ..color = const Color(0xFFEFE9DC);
     canvas.drawArc(rect, 0, math.pi * 2, false, track);
 
     if (total == 0) return;
@@ -68,6 +69,7 @@ class _DonutPainter extends CustomPainter {
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.butt
         ..color = colors[i];
       canvas.drawArc(rect, start, sweep, false, paint);
       start += sweep;

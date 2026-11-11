@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'constants/app_colors.dart';
+import 'constants/app_theme.dart';
 import 'screens/login_screen.dart';
 import 'screens/report_form_screen.dart';
 
@@ -12,14 +12,7 @@ class KapeCheckApp extends StatelessWidget {
     return MaterialApp(
       title: 'KapeCheck',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        scaffoldBackgroundColor: AppColors.cream,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.green,
-          primary: AppColors.green,
-        ),
-        useMaterial3: true,
-      ),
+      theme: AppTheme.light,
       home: const LoginScreen(),
       routes: {
         '/report': (_) => const ReportFormScreen(),

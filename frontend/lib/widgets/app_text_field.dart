@@ -38,15 +38,9 @@ class AppTextField extends StatelessWidget {
         enabled: enabled,
         maxLines: obscure ? 1 : maxLines,
         decoration: InputDecoration(
-          prefixIcon: Icon(icon),
+          prefixIcon: Icon(icon, size: 20),
           suffixIcon: suffixIcon,
           hintText: hint,
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide.none,
-          ),
         ),
       ),
     );

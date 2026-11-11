@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
+import 'bean_icon.dart';
 
-/// The green navigation sidebar (also used inside the drawer on narrow screens).
+/// The roasted-brown navigation sidebar (also used inside the drawer on
+/// narrow screens).
 class AppSidebar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelect;
@@ -21,8 +23,8 @@ class AppSidebar extends StatelessWidget {
     'Report a Problem',
   ];
   static const List<IconData> icons = [
-    Icons.dashboard_outlined,
-    Icons.add_a_photo_outlined,
+    Icons.space_dashboard_outlined,
+    Icons.center_focus_strong_outlined,
     Icons.history,
     Icons.flag_outlined,
   ];
@@ -30,25 +32,48 @@ class AppSidebar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 220,
-      color: AppColors.sidebarGreen,
+      width: 240,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.roast, AppColors.espresso],
+        ),
+      ),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 24, 20, 24),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 26, 20, 28),
               child: Row(
                 children: [
-                  Icon(Icons.coffee, color: Colors.white, size: 26),
-                  SizedBox(width: 10),
-                  Text(
-                    'KapeCheck',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: const Color(0x22FFFFFF),
+                      borderRadius: BorderRadius.circular(11),
                     ),
+                    alignment: Alignment.center,
+                    child: const BeanIcon(size: 22, color: Color(0xFFD9C3A5)),
+                  ),
+                  const SizedBox(width: 12),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'KapeCheck',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
+                      Text('Bean inspection',
+                          style: TextStyle(color: Colors.white54, fontSize: 11)),
+                    ],
                   ),
                 ],
               ),
@@ -61,6 +86,10 @@ class AppSidebar extends StatelessWidget {
                 onTap: () => onSelect(i),
               ),
             const Spacer(),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Divider(color: Color(0x22FFFFFF)),
+            ),
             _NavItem(
               icon: Icons.logout,
               label: 'Logout',
@@ -93,24 +122,35 @@ class _NavItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
       child: Material(
-        color: selected ? const Color(0x26FFFFFF) : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        color: selected ? const Color(0x2EFFFFFF) : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
               children: [
-                Icon(icon, color: Colors.white, size: 20),
+                Icon(icon,
+                    color: selected ? const Color(0xFFB9D89C) : Colors.white70,
+                    size: 20),
                 const SizedBox(width: 12),
-                Text(
-                  label,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: selected ? Colors.white : Colors.white70,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
                   ),
                 ),
+                if (selected)
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                        color: Color(0xFFB9D89C), shape: BoxShape.circle),
+                  ),
               ],
             ),
           ),
