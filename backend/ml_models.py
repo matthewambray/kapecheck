@@ -31,11 +31,13 @@ def load_model(filename):
 
 
 # Loaded once, when this module is first imported — not on every request.
-bean_type_model, bean_type_classes = load_model("bean_type_model.pth")
-defect_model, defect_classes = load_model("defect_model.pth")
+bean_type_model, bean_type_classes = load_model("bean_type_v3.pth")
+defect_robusta_model, defect_robusta_classes = load_model("defect_robusta.pth")
+defect_enhanced_model, defect_enhanced_classes = load_model("defect_model_enhanced.pth")
 
-print(f"Loaded bean type model. Classes: {bean_type_classes}")
-print(f"Loaded defect model. Classes: {defect_classes}")
+print(f"Loaded bean type model (v3). Classes: {bean_type_classes}")
+print(f"Loaded defect model (robusta). Classes: {defect_robusta_classes}")
+print(f"Loaded defect model (enhanced). Classes: {defect_enhanced_classes}")
 
 
 def predict(model, class_names, image_tensor):

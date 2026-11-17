@@ -54,4 +54,4 @@ flutter run -d chrome
 - Ortiz, Ashley Joy
 
 ## Status
-Backend auth, database, and image upload pipeline are complete and tested. CNN model training is in progress — the classification endpoint currently returns placeholder results until the trained model is integrated.
+CNN models (`bean_type_v3` and `defect_robusta` trained with MobileNetV2 and Early Stopping) are fully integrated into the backend. The system classifies bean type (Arabica vs. Robusta) and defects (Normal, Broken, Discolored, Insect-Damaged) with high accuracy, accompanied by confidence validation.

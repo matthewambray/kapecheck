@@ -10,7 +10,7 @@ from database import get_async_session
 from models import User, BeanType, DefectCategory, ClassificationHistory
 from users import current_active_user
 from image_utils import decode_image_bytes, preprocess_for_model
-from ml_models import bean_type_model, bean_type_classes, defect_model, defect_classes, predict
+from ml_models import bean_type_model, bean_type_classes, defect_robusta_model, defect_robusta_classes, defect_enhanced_model, defect_enhanced_classes, predict
 
 router = APIRouter()
 
@@ -50,7 +50,28 @@ async def classify_bean(
     # Real model inference, replacing the earlier random.choice placeholder.
     image_tensor = preprocess_for_model(image_bytes)
     bean_type_name, bean_type_confidence = predict(bean_type_model, bean_type_classes, image_tensor)
-    defect_name, defect_confidence = predict(defect_model, defect_classes, image_tensor)
+
+    # 1. "Not a bean" check based on confidence threshold.
+    if bean_type_confidence < 70.0:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Image does not appear to be a coffee bean or quality is too low "
+                f"(confidence: {bean_type_confidence}%). Please upload a clear photo of a coffee bean."
+            ),
+        )
+
+    # Select appropriate defect model based on bean type
+    if bean_type_name == "Robusta":
+        # Use dedicated Robusta model (trained only on phone photos)
+        defect_model_to_use = defect_robusta_model
+        defect_classes_to_use = defect_robusta_classes
+    else:
+        # Use enhanced model for Arabica and Liberica (covers all defect types)
+        defect_model_to_use = defect_enhanced_model
+        defect_classes_to_use = defect_enhanced_classes
+
+    defect_name, defect_confidence = predict(defect_model_to_use, defect_classes_to_use, image_tensor)
 
     bean_type_result = await session.execute(
         select(BeanType).where(BeanType.bean_type_name == bean_type_name)
