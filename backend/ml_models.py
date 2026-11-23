@@ -31,12 +31,10 @@ def load_model(filename):
 
 
 # Loaded once, when this module is first imported — not on every request.
-bean_type_model, bean_type_classes = load_model("bean_type_v3.pth")
-defect_robusta_model, defect_robusta_classes = load_model("defect_robusta.pth")
-defect_enhanced_model, defect_enhanced_classes = load_model("defect_model_enhanced.pth")
+bean_type_model, bean_type_classes = load_model("bean_type_v5.pth")          # was bean_type_v3.pth
+defect_enhanced_model, defect_enhanced_classes = load_model("defect_v4.pth")  # was defect_model_enhanced.pth
 
-print(f"Loaded bean type model (v3). Classes: {bean_type_classes}")
-print(f"Loaded defect model (robusta). Classes: {defect_robusta_classes}")
+print(f"Loaded bean type model (v5). Classes: {bean_type_classes}")
 print(f"Loaded defect model (enhanced). Classes: {defect_enhanced_classes}")
 
 
