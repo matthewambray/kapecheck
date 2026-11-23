@@ -65,7 +65,7 @@ Create an empty PostgreSQL database named `kapecheck_db` (pgAdmin or `psql`):
 CREATE DATABASE kapecheck_db;
 ```
 
-Then run `rebuild_and_seed.sql` against it (pgAdmin Query Tool, or `psql -U postgres -d kapecheck_db -f rebuild_and_seed.sql`). It creates the tables and the reference rows (bean types and defect categories) that the classify endpoint looks up. Do this before the first sign-up.
+The backend creates the tables itself on first start (step 3). The reference rows (bean types and defect categories) are added afterwards with `database/seed.sql`.
 
 ### 3. Backend
 
@@ -98,6 +98,14 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 The log must print "Loaded bean type model (v5)" and the defect model line. Open `http://localhost:8000/docs` to confirm it is running.
+
+**First run only:** with the server started once (so the tables exist), add the reference rows. In pgAdmin's Query Tool on `kapecheck_db`, run the contents of `database/seed.sql`, or:
+
+```
+psql -U postgres -d kapecheck_db -f ../database/seed.sql
+```
+
+Do this before the first classification. Without these rows the classify endpoint cannot save a result.
 
 | Method | Path | Purpose |
 |---|---|---|
