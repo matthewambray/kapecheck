@@ -1,8 +1,10 @@
 import 'dart:typed_data';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+
 import '../constants/app_colors.dart';
 import '../constants/defect_categories.dart';
 import '../models/classification_result.dart';
@@ -10,6 +12,7 @@ import '../services/api_service.dart';
 import '../widgets/app_button.dart';
 import '../widgets/panel.dart';
 import '../widgets/result_row.dart';
+import '../widgets/defect_guide_card.dart';
 
 class ClassifyScreen extends StatefulWidget {
   final String token;
@@ -56,15 +59,17 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
       if (photo == null) return; // the user closed the camera
       final bytes = await photo.readAsBytes();
       final lower = photo.name.toLowerCase();
-      final hasExt = lower.endsWith('.jpg') ||
+      final hasExt =
+          lower.endsWith('.jpg') ||
           lower.endsWith('.jpeg') ||
           lower.endsWith('.png');
       if (!mounted) return;
       _setImage(bytes, hasExt ? photo.name : 'camera_photo.jpg');
     } catch (_) {
       if (mounted) {
-        setState(() => _errorMessage =
-            "Could not open the camera. Check the camera permission, or choose an image instead.");
+        setState(
+          () => _errorMessage = "Could not open the camera. Check the camera permission, or choose an image instead.",
+        );
       }
     }
   }
@@ -159,9 +164,11 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _isLoading ? null : _pickImage,
                         icon: const Icon(Icons.image_outlined),
-                        label: Text(_imageBytes == null
-                            ? 'Choose image'
-                            : 'Choose another'),
+                        label: Text(
+                          _imageBytes == null
+                              ? 'Choose image'
+                              : 'Choose another',
+                        ),
                       ),
                     ),
                   ],
@@ -172,7 +179,9 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
                   icon: Icons.center_focus_strong_outlined,
                   isLoading: _isLoading,
                   loadingLabel: 'Analyzing...',
-                  onPressed: (_imageBytes == null || _isLoading) ? null : _classify,
+                  onPressed: (_imageBytes == null || _isLoading)
+                      ? null
+                      : _classify,
                 ),
                 if (_errorMessage != null) ...[
                   const SizedBox(height: 16),
@@ -186,12 +195,17 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.error_outline,
-                            color: AppColors.danger, size: 20),
+                        const Icon(
+                          Icons.error_outline,
+                          color: AppColors.danger,
+                          size: 20,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(_errorMessage!,
-                              style: const TextStyle(color: AppColors.danger)),
+                          child: Text(
+                            _errorMessage!,
+                            style: const TextStyle(color: AppColors.danger),
+                          ),
                         ),
                       ],
                     ),
@@ -200,6 +214,10 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
                 if (_result != null) ...[
                   const SizedBox(height: 24),
                   _buildResultCard(_result!),
+                  if (_result!.defectCategory != 'Normal') ...[
+                    const SizedBox(height: 16),
+                    DefectGuideCard(category: _result!.defectCategory),
+                  ],
                 ],
               ],
             ),
@@ -219,7 +237,10 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x1F3B271A), blurRadius: 22, offset: Offset(0, 8)),
+            color: Color(0x1F3B271A),
+            blurRadius: 22,
+            offset: Offset(0, 8),
+          ),
         ],
       ),
       clipBehavior: Clip.antiAlias,
@@ -231,15 +252,24 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.add_photo_alternate_outlined,
-                      color: Colors.white54, size: 44),
+                  Icon(
+                    Icons.add_photo_alternate_outlined,
+                    color: Colors.white54,
+                    size: 44,
+                  ),
                   SizedBox(height: 10),
-                  Text('No image selected',
-                      style: TextStyle(
-                          color: Colors.white70, fontWeight: FontWeight.w600)),
+                  Text(
+                    'No image selected',
+                    style: TextStyle(
+                      color: Colors.white70,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   SizedBox(height: 2),
-                  Text('Place one bean in the frame',
-                      style: TextStyle(color: Colors.white38, fontSize: 12)),
+                  Text(
+                    'Place one bean in the frame',
+                    style: TextStyle(color: Colors.white38, fontSize: 12),
+                  ),
                 ],
               ),
             )
@@ -282,8 +312,9 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: defectColor.withAlpha(30),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(18)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(18),
+              ),
             ),
             child: Row(
               children: [
@@ -291,9 +322,14 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                      color: defectColor, shape: BoxShape.circle),
-                  child: Icon(DefectCategories.iconOf(result.defectCategory),
-                      color: Colors.white, size: 26),
+                    color: defectColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    DefectCategories.iconOf(result.defectCategory),
+                    color: Colors.white,
+                    size: 26,
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -312,7 +348,10 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
                       Text(
                         DefectCategories.noteOf(result.defectCategory),
                         style: const TextStyle(
-                            color: AppColors.muted, fontSize: 12.5, height: 1.3),
+                          color: AppColors.muted,
+                          fontSize: 12.5,
+                          height: 1.3,
+                        ),
                       ),
                     ],
                   ),
@@ -354,7 +393,10 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
                         'Confidence shows how sure the model is, not how likely '
                         'it is to be correct. Treat low values with caution.',
                         style: TextStyle(
-                            fontSize: 12, color: AppColors.muted, height: 1.4),
+                          fontSize: 12,
+                          color: AppColors.muted,
+                          height: 1.4,
+                        ),
                       ),
                     ),
                   ],

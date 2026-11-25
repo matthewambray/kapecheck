@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// Decorative coffee beans and leaves drawn along the bottom of the
@@ -30,8 +31,15 @@ class _BeanPainter extends CustomPainter {
     // Beans: more of them near the bottom edge, thinning out upwards.
     final beans = <List<double>>[];
     for (var i = 0; i < count; i++) {
-      final y = (size.height - math.pow(rnd.nextDouble(), 2.2) * size.height * 0.95).toDouble();
-      beans.add([rnd.nextDouble() * size.width, y, rnd.nextDouble() * math.pi, rnd.nextDouble()]);
+      final y =
+          (size.height - math.pow(rnd.nextDouble(), 2.2) * size.height * 0.95)
+              .toDouble();
+      beans.add([
+        rnd.nextDouble() * size.width,
+        y,
+        rnd.nextDouble() * math.pi,
+        rnd.nextDouble(),
+      ]);
     }
     beans.sort((a, b) => a[1].compareTo(b[1]));
 
@@ -64,10 +72,34 @@ class _BeanPainter extends CustomPainter {
     }
 
     // A few leaves resting on top of the beans.
-    _leaf(canvas, Offset(size.width * 0.06, size.height * 0.42), 46, -0.5, const Color(0xFF4F7B3B));
-    _leaf(canvas, Offset(size.width * 0.10, size.height * 0.46), 38, -1.2, const Color(0xFF3E6430));
-    _leaf(canvas, Offset(size.width * 0.94, size.height * 0.40), 46, math.pi + 0.5, const Color(0xFF4F7B3B));
-    _leaf(canvas, Offset(size.width * 0.90, size.height * 0.45), 38, math.pi + 1.2, const Color(0xFF3E6430));
+    _leaf(
+      canvas,
+      Offset(size.width * 0.06, size.height * 0.42),
+      46,
+      -0.5,
+      const Color(0xFF4F7B3B),
+    );
+    _leaf(
+      canvas,
+      Offset(size.width * 0.10, size.height * 0.46),
+      38,
+      -1.2,
+      const Color(0xFF3E6430),
+    );
+    _leaf(
+      canvas,
+      Offset(size.width * 0.94, size.height * 0.40),
+      46,
+      math.pi + 0.5,
+      const Color(0xFF4F7B3B),
+    );
+    _leaf(
+      canvas,
+      Offset(size.width * 0.90, size.height * 0.45),
+      38,
+      math.pi + 1.2,
+      const Color(0xFF3E6430),
+    );
   }
 
   void _leaf(Canvas canvas, Offset at, double len, double angle, Color color) {

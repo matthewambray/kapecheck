@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 import '../constants/defect_categories.dart';
 import 'bean_backdrop.dart';
@@ -22,18 +23,20 @@ class AuthLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: LayoutBuilder(builder: (context, c) {
-        final wide = c.maxWidth >= 900;
-        if (wide) {
-          return Row(
-            children: [
-              const Expanded(flex: 5, child: _BrandPanel()),
-              Expanded(flex: 4, child: _formSide(compact: false)),
-            ],
-          );
-        }
-        return _formSide(compact: true);
-      }),
+      body: LayoutBuilder(
+        builder: (context, c) {
+          final wide = c.maxWidth >= 900;
+          if (wide) {
+            return Row(
+              children: [
+                const Expanded(flex: 5, child: _BrandPanel()),
+                Expanded(flex: 4, child: _formSide(compact: false)),
+              ],
+            );
+          }
+          return _formSide(compact: true);
+        },
+      ),
     );
   }
 
@@ -73,7 +76,10 @@ class AuthLayout extends StatelessWidget {
                     const SizedBox(height: 6),
                     Text(
                       subheading,
-                      style: const TextStyle(color: AppColors.muted, height: 1.4),
+                      style: const TextStyle(
+                        color: AppColors.muted,
+                        height: 1.4,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     ...children,
@@ -112,15 +118,22 @@ class _LogoMark extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('KapeCheck',
-                style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    color: fg,
-                    letterSpacing: -0.3)),
-            Text('Bean quality inspection',
-                style: TextStyle(
-                    fontSize: 12, color: dark ? Colors.white60 : AppColors.muted)),
+            Text(
+              'KapeCheck',
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                color: fg,
+                letterSpacing: -0.3,
+              ),
+            ),
+            Text(
+              'Bean quality inspection',
+              style: TextStyle(
+                fontSize: 12,
+                color: dark ? Colors.white60 : AppColors.muted,
+              ),
+            ),
           ],
         ),
       ],
@@ -172,7 +185,11 @@ class _BrandPanel extends StatelessWidget {
                   const Text(
                     'Image processing and deep learning identify the bean '
                     'type and grade its defects in seconds.',
-                    style: TextStyle(color: Colors.white70, height: 1.5, fontSize: 15),
+                    style: TextStyle(
+                      color: Colors.white70,
+                      height: 1.5,
+                      fontSize: 15,
+                    ),
                   ),
                   const SizedBox(height: 24),
                   Wrap(
@@ -183,7 +200,9 @@ class _BrandPanel extends StatelessWidget {
                         _DefectChip(name: name),
                     ],
                   ),
-                  const SizedBox(height: 150), // keeps clear of the bean backdrop
+                  const SizedBox(
+                    height: 150,
+                  ), // keeps clear of the bean backdrop
                 ],
               ),
             ),
@@ -212,13 +231,19 @@ class _DefectChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+          ),
           const SizedBox(width: 8),
-          Text(name,
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+          Text(
+            name,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 import '../constants/defect_categories.dart';
 
@@ -25,10 +27,18 @@ class DefectDonut extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('$total',
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: AppColors.ink)),
-              const Text('total',
-                  style: TextStyle(fontSize: 12, color: AppColors.muted)),
+              Text(
+                '$total',
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
+                ),
+              ),
+              const Text(
+                'total',
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
+              ),
             ],
           ),
         ),

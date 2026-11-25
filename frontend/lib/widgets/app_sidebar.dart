@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
-import 'bean_icon.dart';
 
 /// The roasted-brown navigation sidebar (also used inside the drawer on
 /// narrow screens).
@@ -20,13 +20,11 @@ class AppSidebar extends StatelessWidget {
     'Dashboard',
     'Classify Bean',
     'History',
-    'Report a Problem',
   ];
   static const List<IconData> icons = [
     Icons.space_dashboard_outlined,
     Icons.center_focus_strong_outlined,
     Icons.history,
-    Icons.flag_outlined,
   ];
 
   @override
@@ -48,15 +46,21 @@ class AppSidebar extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 26, 20, 28),
               child: Row(
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: const Color(0x22FFFFFF),
-                      borderRadius: BorderRadius.circular(11),
+                                  SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: ClipRect(
+                      child: Transform.translate(
+                        offset: const Offset(0, -4),
+                        child: Transform.scale(
+                          scale: 1.5,
+                          child: Image.asset(
+                            'assets/images/logo.png',
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
                     ),
-                    alignment: Alignment.center,
-                    child: const BeanIcon(size: 22, color: Color(0xFFD9C3A5)),
                   ),
                   const SizedBox(width: 12),
                   const Column(
@@ -71,8 +75,10 @@ class AppSidebar extends StatelessWidget {
                           letterSpacing: -0.2,
                         ),
                       ),
-                      Text('Bean inspection',
-                          style: TextStyle(color: Colors.white54, fontSize: 11)),
+                      Text(
+                        'Bean inspection',
+                        style: TextStyle(color: Colors.white54, fontSize: 11),
+                      ),
                     ],
                   ),
                 ],
@@ -131,9 +137,11 @@ class _NavItem extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
             child: Row(
               children: [
-                Icon(icon,
-                    color: selected ? const Color(0xFFB9D89C) : Colors.white70,
-                    size: 20),
+                Icon(
+                  icon,
+                  color: selected ? const Color(0xFFB9D89C) : Colors.white70,
+                  size: 20,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -149,7 +157,9 @@ class _NavItem extends StatelessWidget {
                     width: 6,
                     height: 6,
                     decoration: const BoxDecoration(
-                        color: Color(0xFFB9D89C), shape: BoxShape.circle),
+                      color: Color(0xFFB9D89C),
+                      shape: BoxShape.circle,
+                    ),
                   ),
               ],
             ),

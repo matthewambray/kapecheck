@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 import '../models/analysis.dart';
 import '../services/api_service.dart';
@@ -35,6 +36,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       _isLoading = true;
       _error = null;
     });
+
     try {
       final items = await ApiService.history(widget.token);
       if (!mounted) return;
@@ -43,10 +45,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
       if (mounted) widget.onSessionExpired();
     } catch (e) {
       if (mounted) {
-        setState(() => _error = "Could not load your history. Is the backend running?");
+        setState(
+          () => _error = 'Could not load your history. Is the backend running?',
+        );
       }
     } finally {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -60,15 +66,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('History',
-                  style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
-                      letterSpacing: -0.3)),
+              Text(
+                'History',
+                style: TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.ink,
+                  letterSpacing: -0.3,
+                ),
+              ),
               const SizedBox(height: 4),
-              const Text('Your past classifications, newest first.',
-                  style: TextStyle(color: AppColors.muted)),
+              Text(
+                'Your past classifications, newest first.',
+                style: TextStyle(color: AppColors.muted),
+              ),
               const SizedBox(height: 20),
               if (_isLoading)
                 const Center(
@@ -82,16 +93,21 @@ class _HistoryScreenState extends State<HistoryScreen> {
                   children: [
                     Text(_error!, style: const TextStyle(color: Colors.red)),
                     const SizedBox(height: 12),
-                    OutlinedButton(onPressed: _load, child: const Text('Retry')),
+                    OutlinedButton(
+                      onPressed: _load,
+                      child: const Text('Retry'),
+                    ),
                   ],
                 )
               else if (_items.isEmpty)
-                const Panel(
+                Panel(
                   child: Center(
                     child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text('No classifications yet.',
-                          style: TextStyle(color: AppColors.muted)),
+                      padding: const EdgeInsets.all(16),
+                      child: Text(
+                        'No classifications yet.',
+                        style: TextStyle(color: AppColors.muted),
+                      ),
                     ),
                   ),
                 )

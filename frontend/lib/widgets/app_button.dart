@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 
 /// Full-width primary button with an optional icon and loading spinner.
@@ -34,7 +35,10 @@ class AppButton extends StatelessWidget {
           const SizedBox(
             width: 20,
             height: 20,
-            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+            child: CircularProgressIndicator(
+              color: Colors.white,
+              strokeWidth: 2,
+            ),
           ),
           if (loadingLabel != null) ...[
             const SizedBox(width: 10),
@@ -63,7 +67,9 @@ class AppButton extends StatelessWidget {
           backgroundColor: AppColors.green,
           disabledBackgroundColor: AppColors.green.withAlpha(110),
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         onPressed: onPressed,
         child: content,

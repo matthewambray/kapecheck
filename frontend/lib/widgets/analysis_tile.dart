@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 import '../constants/defect_categories.dart';
 import '../models/analysis.dart';
@@ -33,9 +34,13 @@ class AnalysisTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(analysis.beanType,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, color: AppColors.ink)),
+                Text(
+                  analysis.beanType,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.ink,
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   analysis.formattedDate,
@@ -53,8 +58,11 @@ class AnalysisTile extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(DefectCategories.iconOf(analysis.defectCategory),
-                    size: 13, color: color),
+                Icon(
+                  DefectCategories.iconOf(analysis.defectCategory),
+                  size: 13,
+                  color: color,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   analysis.defectCategory,
@@ -74,7 +82,9 @@ class AnalysisTile extends StatelessWidget {
               '${analysis.confidence.toStringAsFixed(0)}%',
               textAlign: TextAlign.right,
               style: const TextStyle(
-                  fontWeight: FontWeight.w700, color: AppColors.ink),
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
             ),
           ),
         ],

@@ -8,7 +8,13 @@ from fastapi_users.manager import BaseUserManager, UUIDIDMixin
 from database import get_async_session
 from models import User
 
-SECRET = "CHANGE_THIS_TO_A_LONG_RANDOM_STRING"
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+SECRET = os.getenv("SECRET_KEY")
+if not SECRET:
+    raise RuntimeError("SECRET_KEY is missing. Add it to backend/.env (see .env.example).")
 
 async def get_user_db(session=Depends(get_async_session)):
     yield SQLAlchemyUserDatabase(session, User)

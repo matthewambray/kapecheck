@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'app_colors.dart';
 
 /// One place that styles Material widgets for the whole app.
@@ -38,8 +39,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Colors.white,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 16,
+        ),
         hintStyle: const TextStyle(color: AppColors.muted),
         prefixIconColor: AppColors.muted,
         border: inputBorder(AppColors.border),
@@ -54,8 +57,9 @@ class AppTheme {
           side: const BorderSide(color: AppColors.border),
           backgroundColor: Colors.white,
           minimumSize: const Size(0, 48),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           textStyle: const TextStyle(fontWeight: FontWeight.w600),
         ),
       ),
@@ -63,8 +67,9 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.green,
           minimumSize: const Size(0, 48),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
       ),
@@ -80,8 +85,9 @@ class AppTheme {
         contentTextStyle: const TextStyle(color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
-      progressIndicatorTheme:
-          const ProgressIndicatorThemeData(color: AppColors.green),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(
+        color: AppColors.green,
+      ),
     );
   }
 }

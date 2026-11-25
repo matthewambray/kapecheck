@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 
 /// White rounded card with a soft shadow, used for dashboard and history panels.
@@ -55,8 +56,10 @@ class SectionTitle extends StatelessWidget {
         ),
         if (caption != null) ...[
           const SizedBox(height: 2),
-          Text(caption!,
-              style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+          Text(
+            caption!,
+            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+          ),
         ],
       ],
     );

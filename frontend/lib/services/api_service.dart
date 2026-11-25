@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../constants/api_constants.dart';
 import '../models/analysis.dart';
@@ -11,24 +13,25 @@ import '../models/dashboard_data.dart';
 /// Thrown when the server rejects the login token (expired or invalid).
 class SessionExpiredException implements Exception {}
 
-/// All communication with the FastAPI backend.
 class ApiService {
   ApiService._();
-
+  // NOTE: If you're testing on an Android emulator (not Flutter Web),
+  // change this to "http://10.0.2.2:8000" instead — the emulator can't
+  // reach your PC's "127.0.0.1" directly, 10.0.2.2 is its special
+  // alias for your actual machine. Flutter Web works fine as-is.
   static Uri _uri(String path) => Uri.parse("${ApiConstants.baseUrl}$path");
 
-  // ---------------- auth ----------------
-
+    //---------REGISTER------------
   static Future<Map<String, dynamic>> register({
     required String email,
     required String username,
     required String password,
   }) async {
     final response = await http.post(
-      _uri(ApiConstants.register),
+      _uri("/auth/register"),
       headers: {
         "ngrok-skip-browser-warning": "true",
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
       },
       body: jsonEncode({
         "email": email,
@@ -45,33 +48,36 @@ class ApiService {
     }
   }
 
+  //--------------LOGIN-----------------
   static Future<String> login({
     required String email,
     required String password,
   }) async {
     final response = await http.post(
-      _uri(ApiConstants.login),
+      Uri.parse("${ApiConstants.baseUrl}/auth/jwt/login"),
       headers: {
         "ngrok-skip-browser-warning": "true",
-        "Content-Type": "application/x-www-form-urlencoded"
+        "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: {
-        "username": email,
-        "password": password,
-      },
+      body: {"username": email, "password": password},
     );
 
     if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
       return data["access_token"] as String;
-    } else {
-      final body = jsonDecode(response.body);
-      throw Exception(body["detail"]?.toString() ?? "Login failed.");
     }
+
+    String message = "Login failed (${response.statusCode}).";
+    try {
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      message = body["detail"]?.toString() ?? message;
+    } catch (_) {
+      // The response may be non-JSON, such as an ngrok or server error page.
+    }
+    throw Exception(message);
   }
 
-  // ---------------- classification ----------------
-
+  //------------------CLASSIFICATION-----------------
   /// Uploads a bean image to POST /api/classify.
   static Future<ClassificationResult> classify({
     required String token,
@@ -110,14 +116,14 @@ class ApiService {
     throw Exception(message);
   }
 
-  // ---------------- dashboard + history ----------------
+  // ---------------- DASHBOARD + HISTORY ----------------
 
   static Future<dynamic> _authedGet(String path, String token) async {
     final response = await http.get(
       _uri(path),
       headers: {
         "ngrok-skip-browser-warning": "true",
-        "Authorization": "Bearer $token"
+        "Authorization": "Bearer $token",
       },
     );
     if (response.statusCode == 200) {
@@ -135,11 +141,73 @@ class ApiService {
   }
 
   static Future<List<Analysis>> history(String token, {int limit = 100}) async {
-    final data = await _authedGet("${ApiConstants.history}?limit=$limit", token);
+    final data = await _authedGet(
+      "${ApiConstants.history}?limit=$limit",
+      token,
+    );
     final items = <Analysis>[];
     for (final item in data as List) {
       items.add(Analysis.fromJson(item as Map<String, dynamic>));
     }
     return items;
+  }
+
+  //----------------GOOGLE LOGIN-----------------
+  /// Sends the Google ID token to your backend, which should verify it
+  /// with Google and return your app's own access token.
+  ///
+  /// NOTE: The endpoint "/auth/google" is an assumption. Your backend
+  /// must have a matching route (and expect the "id_token" field),
+  /// otherwise change the path/field name below to match it.
+    static Future<String> googleLogin({
+    String? idToken,
+    String? accessToken,
+  }) async {
+    final response = await http.post(
+      Uri.parse("${ApiConstants.baseUrl}/auth/google"),
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({
+        "id_token": idToken,
+        "access_token": accessToken,
+      }),
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data["access_token"] as String;
+    } else {
+      final body = jsonDecode(response.body);
+      throw Exception(body["detail"]?.toString() ?? "Google login failed.");
+    }
+  }
+
+  static Future<void> forgotPassword({required String email}) async {
+    final response = await http.post(
+      _uri("/auth/forgot-password"),
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({"email": email}),
+    );
+
+    // The backend returns 202 whether or not the email exists
+    if (response.statusCode != 202) {
+      throw Exception("Could not send reset code.");
+    }
+  }
+
+  static Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) async {
+    final response = await http.post(
+      _uri("/auth/reset-password"),
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({"email": email, "code": code, "password": password}),
+    );
+
+    if (response.statusCode != 200) {
+      final body = jsonDecode(response.body);
+      throw Exception(body["detail"]?.toString() ?? "Reset failed.");
+    }
   }
 }
