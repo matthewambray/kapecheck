@@ -6,9 +6,12 @@ from users import fastapi_users, auth_backend, current_active_user
 from schemas import UserRead, UserCreate
 from models import User
 from classify import router as classify_router
+from google_auth_route import router as google_router
 from history import router as history_router
+from password_reset import router as password_reset_router
 
 app = FastAPI()
+app.include_router(google_router) 
 
 app.add_middleware(
     CORSMiddleware,
@@ -17,7 +20,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
 @app.get("/health")
 def health_check():
     return {"status": "ok"}
@@ -36,6 +38,7 @@ app.include_router(
 )
 app.include_router(classify_router, prefix="/api", tags=["classification"])
 app.include_router(history_router, prefix="/api", tags=["history"])
+app.include_router(password_reset_router, prefix="/auth", tags=["auth"])
 
 
 @app.get("/")

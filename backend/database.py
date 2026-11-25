@@ -5,6 +5,7 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 
 load_dotenv() 
 
+# Comment this out so it stops reading the broken .env file:
 DATABASE_URL = os.getenv("DATABASE_URL") 
 
 engine = create_async_engine(DATABASE_URL) 
