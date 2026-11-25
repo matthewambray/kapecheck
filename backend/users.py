@@ -3,6 +3,7 @@ import uuid
 from fastapi_users import FastAPIUsers
 from fastapi_users.authentication import AuthenticationBackend, BearerTransport, JWTStrategy
 from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase
+from fastapi_users.exceptions import InvalidPasswordException
 from fastapi_users.manager import BaseUserManager, UUIDIDMixin
 from database import get_async_session
 from models import User
@@ -15,6 +16,23 @@ async def get_user_db(session=Depends(get_async_session)):
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
     reset_password_token_secret = SECRET
     verification_token_secret = SECRET
+
+    async def validate_password(self, password: str, user) -> None:
+        """Password rule: at least 8 characters, one uppercase letter, one number.
+        Runs on sign-up and on password reset. Login never calls it, so
+        existing accounts with older passwords can still log in."""
+        if len(password) < 8:
+            raise InvalidPasswordException(
+                reason="Password must be at least 8 characters."
+            )
+        if not any(c.isupper() for c in password):
+            raise InvalidPasswordException(
+                reason="Password must contain at least one uppercase letter."
+            )
+        if not any(c.isdigit() for c in password):
+            raise InvalidPasswordException(
+                reason="Password must contain at least one number."
+            )
 
 async def get_user_manager(user_db=Depends(get_user_db)):
     yield UserManager(user_db)

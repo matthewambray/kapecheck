@@ -25,7 +25,6 @@ class DefectCategory(Base):
     defect_id = Column(Integer, primary_key=True, index=True)
     defect_name = Column(String, nullable=False, unique=True)
 
-
 class ClassificationHistory(Base):
     __tablename__ = "classification_history"
 
@@ -39,3 +38,13 @@ class ClassificationHistory(Base):
 
     bean_type = relationship("BeanType")
     defect_category = relationship("DefectCategory")
+    
+class PasswordResetCode(Base):
+    __tablename__ = "password_reset_codes"
+ 
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, nullable=False, index=True)
+    code_hash = Column(String, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    attempts = Column(Integer, default=0, nullable=False)
