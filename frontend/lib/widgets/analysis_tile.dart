@@ -9,7 +9,16 @@ import 'bean_icon.dart';
 class AnalysisTile extends StatelessWidget {
   final Analysis analysis;
 
-  const AnalysisTile({super.key, required this.analysis});
+  /// When given, a small menu with "Correct result" / "Delete" is shown.
+  final VoidCallback? onDelete;
+  final VoidCallback? onCorrect;
+
+  const AnalysisTile({
+    super.key,
+    required this.analysis,
+    this.onDelete,
+    this.onCorrect,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +96,27 @@ class AnalysisTile extends StatelessWidget {
               ),
             ),
           ),
+          if (onDelete != null || onCorrect != null)
+            PopupMenuButton<String>(
+              tooltip: 'More actions',
+              icon: const Icon(Icons.more_vert, size: 20, color: AppColors.muted),
+              onSelected: (value) {
+                if (value == 'correct') onCorrect?.call();
+                if (value == 'delete') onDelete?.call();
+              },
+              itemBuilder: (context) => [
+                if (onCorrect != null)
+                  const PopupMenuItem<String>(
+                    value: 'correct',
+                    child: Text('Correct result'),
+                  ),
+                if (onDelete != null)
+                  const PopupMenuItem<String>(
+                    value: 'delete',
+                    child: Text('Delete'),
+                  ),
+              ],
+            ),
         ],
       ),
     );

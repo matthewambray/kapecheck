@@ -8,12 +8,14 @@ class AppSidebar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelect;
   final VoidCallback onLogout;
+  final VoidCallback? onChangePassword;
 
   const AppSidebar({
     super.key,
     required this.selectedIndex,
     required this.onSelect,
     required this.onLogout,
+    this.onChangePassword,
   });
 
   static const List<String> titles = [
@@ -96,6 +98,13 @@ class AppSidebar extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 12),
               child: Divider(color: Color(0x22FFFFFF)),
             ),
+            if (onChangePassword != null)
+              _NavItem(
+                icon: Icons.lock_reset_outlined,
+                label: 'Change password',
+                selected: false,
+                onTap: onChangePassword!,
+              ),
             _NavItem(
               icon: Icons.logout,
               label: 'Logout',

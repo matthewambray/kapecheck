@@ -9,9 +9,17 @@ from classify import router as classify_router
 from google_auth_route import router as google_router
 from history import router as history_router
 from password_reset import router as password_reset_router
-
+from classify import router as classify_router
+from google_auth_route import router as google_router
+from history import router as history_router
+from password_reset import router as password_reset_router
+from account import router as account_router
+ 
 app = FastAPI()
 app.include_router(google_router) 
+app.include_router(history_router, prefix="/api", tags=["history"])
+app.include_router(password_reset_router, prefix="/auth", tags=["auth"])
+app.include_router(account_router, prefix="/auth", tags=["auth"])
 
 app.add_middleware(
     CORSMiddleware,

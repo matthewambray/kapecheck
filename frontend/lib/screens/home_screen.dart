@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_colors.dart';
 import '../routes/app_routes.dart';
 import '../widgets/app_sidebar.dart';
+import '../widgets/change_password_dialog.dart';
 import 'classify_screen.dart';
 import 'dashboard_screen.dart';
 import 'history_screen.dart';
@@ -66,6 +67,22 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  /// Opens the "Change password" dialog (Update for the account).
+  Future<void> _changePassword() async {
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => ChangePasswordDialog(
+        token: widget.token,
+        onSessionExpired: _sessionExpired,
+      ),
+    );
+    if (changed == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password updated.')),
+      );
+    }
+  }
+
   void _sessionExpired() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -113,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   selectedIndex: _index,
                   onSelect: _goTo,
                   onLogout: _confirmLogout,
+                  onChangePassword: _changePassword,
                 ),
                 Expanded(child: _buildPage()),
               ],
@@ -136,6 +154,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 _goTo(i);
               },
               onLogout: _confirmLogout,
+              onChangePassword: () {
+                Navigator.pop(context); // close the drawer
+                _changePassword();
+              },
             ),
           ),
           body: _buildPage(),
