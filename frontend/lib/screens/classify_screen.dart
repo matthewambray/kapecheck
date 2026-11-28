@@ -32,6 +32,7 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
   Uint8List? _imageBytes;
   String? _filename;
   bool _isLoading = false;
+  bool _isPicking = false;
   String? _errorMessage;
   ClassificationResult? _result;
 
@@ -68,27 +69,35 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
     } catch (_) {
       if (mounted) {
         setState(
-          () => _errorMessage = "Could not open the camera. Check the camera permission, or choose an image instead.",
+          () => _errorMessage =
+              "Could not open the camera. Check the camera permission, "
+              "or choose an image instead.",
         );
       }
     }
   }
 
   Future<void> _pickImage() async {
-    final picked = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['jpg', 'jpeg', 'png'],
-      withData: true, // needed on Flutter Web: gives us the bytes directly
-    );
-    if (picked == null || picked.files.isEmpty) return;
+    setState(() => _isPicking = true);
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['jpg', 'jpeg', 'png'],
+        withData: true, // needed on Flutter Web: gives us the bytes directly
+      );
+      if (!mounted) return;
+      if (picked == null || picked.files.isEmpty) return;
 
-    final file = picked.files.first;
-    if (file.bytes == null) {
-      setState(() => _errorMessage = "Could not read that file.");
-      return;
+      final file = picked.files.first;
+      if (file.bytes == null) {
+        setState(() => _errorMessage = "Could not read that file.");
+        return;
+      }
+
+      _setImage(file.bytes!, file.name);
+    } finally {
+      if (mounted) setState(() => _isPicking = false);
     }
-
-    _setImage(file.bytes!, file.name);
   }
 
   Future<void> _classify() async {
@@ -122,108 +131,184 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text(
-                  'Classify a coffee bean',
-                  style: TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
-                    letterSpacing: -0.3,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Take or upload a clear photo of a single green (unroasted) '
-                  'coffee bean on a plain light background.',
-                  style: TextStyle(color: AppColors.muted, height: 1.4),
-                ),
-                const SizedBox(height: 20),
-                _buildPreview(),
-                const SizedBox(height: 16),
-                Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Two columns on wide screens, one column on phones.
+          final wide = constraints.maxWidth >= 900;
+
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: wide ? 1100 : 520),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (_cameraAvailable) ...[
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _isLoading ? null : _takePhoto,
-                          icon: const Icon(Icons.photo_camera_outlined),
-                          label: const Text('Take photo'),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: _isLoading ? null : _pickImage,
-                        icon: const Icon(Icons.image_outlined),
-                        label: Text(
-                          _imageBytes == null
-                              ? 'Choose image'
-                              : 'Choose another',
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                AppButton(
-                  label: 'Analyze bean',
-                  icon: Icons.center_focus_strong_outlined,
-                  isLoading: _isLoading,
-                  loadingLabel: 'Analyzing...',
-                  onPressed: (_imageBytes == null || _isLoading)
-                      ? null
-                      : _classify,
-                ),
-                if (_errorMessage != null) ...[
-                  const SizedBox(height: 16),
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.danger.withAlpha(22),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.danger.withAlpha(80)),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.error_outline,
-                          color: AppColors.danger,
-                          size: 20,
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            _errorMessage!,
-                            style: const TextStyle(color: AppColors.danger),
-                          ),
-                        ),
+                    _buildHeader(),
+                    const SizedBox(height: 20),
+                    if (wide)
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(flex: 5, child: _buildUploadSection()),
+                          const SizedBox(width: 24),
+                          Expanded(flex: 6, child: _buildResultSection()),
+                        ],
+                      )
+                    else ...[
+                      _buildUploadSection(),
+                      if (_result != null) ...[
+                        const SizedBox(height: 24),
+                        _buildResultSection(),
                       ],
-                    ),
-                  ),
-                ],
-                if (_result != null) ...[
-                  const SizedBox(height: 24),
-                  _buildResultCard(_result!),
-                  if (_result!.defectCategory != 'Normal') ...[
-                    const SizedBox(height: 16),
-                    DefectGuideCard(category: _result!.defectCategory),
+                    ],
                   ],
-                ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Classify a coffee bean',
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: AppColors.ink,
+            letterSpacing: -0.3,
+          ),
+        ),
+        SizedBox(height: 6),
+        Text(
+          'Take or upload a clear photo of a single green (unroasted) '
+          'coffee bean on a plain light background.',
+          style: TextStyle(color: AppColors.muted, height: 1.4),
+        ),
+      ],
+    );
+  }
+
+  /// Photo frame, picker buttons, analyze button and any error.
+  Widget _buildUploadSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildPreview(),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            if (_cameraAvailable) ...[
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: (_isLoading || _isPicking) ? null : _takePhoto,
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: const Text('Take photo'),
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: (_isLoading || _isPicking) ? null : _pickImage,
+                icon: _isPicking
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.image_outlined),
+                label: Text(
+                  _isPicking
+                      ? 'Loading...'
+                      : (_imageBytes == null
+                            ? 'Choose image'
+                            : 'Choose another'),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        AppButton(
+          label: 'Analyze bean',
+          icon: Icons.center_focus_strong_outlined,
+          isLoading: _isLoading,
+          loadingLabel: 'Analyzing...',
+          onPressed: (_imageBytes == null || _isLoading || _isPicking)
+              ? null
+              : _classify,
+        ),
+        if (_errorMessage != null) ...[
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: AppColors.danger.withAlpha(22),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.danger.withAlpha(80)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.error_outline,
+                  color: AppColors.danger,
+                  size: 20,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    _errorMessage!,
+                    style: const TextStyle(color: AppColors.danger),
+                  ),
+                ),
               ],
             ),
           ),
+        ],
+      ],
+    );
+  }
+
+  /// Result card plus the matching defect guide. On wide screens an empty
+  /// hint is shown before the first analysis so the column is not blank.
+  Widget _buildResultSection() {
+    final result = _result;
+
+    if (result == null) {
+      return const Panel(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 40),
+          child: Column(
+            children: [
+              Icon(Icons.analytics_outlined, size: 36, color: AppColors.muted),
+              SizedBox(height: 10),
+              Text(
+                'Your result will appear here.',
+                style: TextStyle(color: AppColors.muted),
+              ),
+            ],
+          ),
         ),
-      ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _buildResultCard(result),
+        if (result.defectCategory != 'Normal') ...[
+          const SizedBox(height: 16),
+          DefectGuideCard(category: result.defectCategory),
+        ],
+      ],
     );
   }
 
@@ -280,6 +365,10 @@ class _ClassifyScreenState extends State<ClassifyScreen> {
                 borderRadius: BorderRadius.circular(12),
                 child: Image.memory(_imageBytes!, fit: BoxFit.contain),
               ),
+            ),
+          if (_isPicking)
+            const Center(
+              child: CircularProgressIndicator(color: Color(0xFFB9D89C)),
             ),
           const IgnorePointer(child: CustomPaint(painter: _ScanFramePainter())),
           if (_isLoading)

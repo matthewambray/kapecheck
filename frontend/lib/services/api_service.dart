@@ -21,7 +21,7 @@ class ApiService {
   // alias for your actual machine. Flutter Web works fine as-is.
   static Uri _uri(String path) => Uri.parse("${ApiConstants.baseUrl}$path");
 
-    //---------REGISTER------------
+  //---------REGISTER------------
   static Future<Map<String, dynamic>> register({
     required String email,
     required String username,
@@ -140,11 +140,17 @@ class ApiService {
     return DashboardData.fromJson(data as Map<String, dynamic>);
   }
 
-  static Future<List<Analysis>> history(String token, {int limit = 100}) async {
-    final data = await _authedGet(
-      "${ApiConstants.history}?limit=$limit",
-      token,
-    );
+  static Future<List<Analysis>> history(
+    String token, {
+    int limit = 100,
+    String? beanType,
+    String? defect,
+  }) async {
+    final params = <String, String>{'limit': '$limit'};
+    if (beanType != null) params['bean_type'] = beanType;
+    if (defect != null) params['defect'] = defect;
+    final query = Uri(queryParameters: params).query;
+    final data = await _authedGet("${ApiConstants.history}?$query", token);
     final items = <Analysis>[];
     for (final item in data as List) {
       items.add(Analysis.fromJson(item as Map<String, dynamic>));
@@ -159,17 +165,14 @@ class ApiService {
   /// NOTE: The endpoint "/auth/google" is an assumption. Your backend
   /// must have a matching route (and expect the "id_token" field),
   /// otherwise change the path/field name below to match it.
-    static Future<String> googleLogin({
+  static Future<String> googleLogin({
     String? idToken,
     String? accessToken,
   }) async {
     final response = await http.post(
       Uri.parse("${ApiConstants.baseUrl}/auth/google"),
       headers: {"Content-Type": "application/json"},
-      body: jsonEncode({
-        "id_token": idToken,
-        "access_token": accessToken,
-      }),
+      body: jsonEncode({"id_token": idToken, "access_token": accessToken}),
     );
 
     if (response.statusCode == 200) {
@@ -209,5 +212,74 @@ class ApiService {
       final body = jsonDecode(response.body);
       throw Exception(body["detail"]?.toString() ?? "Reset failed.");
     }
+  }
+  //---------------- HISTORY: UPDATE + DELETE ----------------
+
+  static String _detail(http.Response response, String fallback) {
+    try {
+      final body = jsonDecode(response.body);
+      return body["detail"]?.toString() ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  /// DELETE /api/history/{id}: removes one of the user's own records.
+  static Future<void> deleteAnalysis(String token, int id) async {
+    final response = await http.delete(
+      _uri("${ApiConstants.history}/$id"),
+      headers: {
+        "ngrok-skip-browser-warning": "true",
+        "Authorization": "Bearer $token",
+      },
+    );
+    if (response.statusCode == 204) return;
+    if (response.statusCode == 401) throw SessionExpiredException();
+    throw Exception(_detail(response, "Could not delete this record."));
+  }
+
+  /// PATCH /api/history/{id}: the user corrects the predicted defect category.
+  static Future<void> correctAnalysis(
+    String token,
+    int id,
+    String defectCategory,
+  ) async {
+    final response = await http.patch(
+      _uri("${ApiConstants.history}/$id"),
+      headers: {
+        "ngrok-skip-browser-warning": "true",
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+      body: jsonEncode({"defect_category": defectCategory}),
+    );
+    if (response.statusCode == 200) return;
+    if (response.statusCode == 401) throw SessionExpiredException();
+    throw Exception(_detail(response, "Could not update this record."));
+  }
+
+  //---------------- ACCOUNT: CHANGE PASSWORD ----------------
+
+  /// POST /auth/change-password (logged-in user, needs the current password).
+  static Future<void> changePassword({
+    required String token,
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final response = await http.post(
+      _uri("/auth/change-password"),
+      headers: {
+        "ngrok-skip-browser-warning": "true",
+        "Authorization": "Bearer $token",
+        "Content-Type": "application/json",
+      },
+      body: jsonEncode({
+        "current_password": currentPassword,
+        "new_password": newPassword,
+      }),
+    );
+    if (response.statusCode == 200) return;
+    if (response.statusCode == 401) throw SessionExpiredException();
+    throw Exception(_detail(response, "Could not change the password."));
   }
 }

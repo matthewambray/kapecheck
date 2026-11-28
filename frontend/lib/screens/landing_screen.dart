@@ -30,6 +30,25 @@ class LandingScreen extends StatefulWidget {
 class _LandingScreenState extends State<LandingScreen> {
   final _howKey = GlobalKey();
   final _privacyKey = GlobalKey();
+   final _scrollController = ScrollController(); // NEW
+
+
+  // NEW
+  void _scrollToTop() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  // NEW (if you already have a dispose(), just add the one line inside it)
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   void _scrollTo(GlobalKey key) {
     final ctx = key.currentContext;
@@ -55,7 +74,7 @@ class _LandingScreenState extends State<LandingScreen> {
     );
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _kBg,
@@ -63,47 +82,89 @@ class _LandingScreenState extends State<LandingScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 860;
+
+            // Approximate height of the pinned header bar.
+            final headerH = wide ? 72.0 : 66.0;
+            // Height of the scrolling area (window minus pinned header).
+            final viewH = math.max(0.0, constraints.maxHeight - headerH);
+            // One full screen per section, minus its bottom padding.
+            final fullHeight = math.max(0.0, viewH - (wide ? 72 : 48));
+
             return Stack(
               children: [
-                // NEW: floating beans/leaves + soft curves (behind everything)
                 Positioned.fill(
                   child: _FloatingBackground(width: constraints.maxWidth),
                 ),
-                SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      _Section(
+                Column(
+                  children: [
+                    // PINNED header: stays on top while the page scrolls.
+                      Container(
+                      width: double.infinity,
+                      color: const Color(0xEBF7F3EA), // cream, ~92% opaque
+                      padding: EdgeInsets.fromLTRB(
+                        wide ? 24 : 16, // left: distance of logo from the edge
+                        0,
+                        wide ? 24 : 16, // right: distance of buttons from the edge
+                        12,
+                      ),
+                      child: _Header(
                         wide: wide,
-                        bottom: wide ? 56 : 32,
-                        child: _Header(
-                          wide: wide,
-                          onHow: () => _scrollTo(_howKey),
-                          onPrivacy: () => _scrollTo(_privacyKey),
-                          onSignIn: _openLogin,
+                        onHome: _scrollToTop,   // NEW
+                        onHow: () => _scrollTo(_howKey),
+                        onPrivacy: () => _scrollTo(_privacyKey),
+                        onSignIn: _openLogin,
+                      ),
+                    ),
+                    // Everything below the header scrolls.
+                    Expanded(
+                      child: SingleChildScrollView(
+                            controller: _scrollController,
+                        child: Column(
+                          children: [
+                            _Section(
+                              wide: wide,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight:
+                                      wide ? math.max(0.0, viewH - 44) : 0.0,
+                                ),
+                                child: _Hero(
+                                  wide: wide,
+                                  onCreate: _openRegister,
+                                  onSignIn: _openLogin,
+                                ),
+                              ),
+                            ),
+                            _Section(
+                              key: _howKey,
+                              wide: wide,
+                              child: ConstrainedBox(
+                                constraints:
+                                    BoxConstraints(minHeight: fullHeight),
+                                child: Align(
+                                  alignment: Alignment.center,
+                                  child: _Steps(wide: wide),
+                                ),
+                              ),
+                            ),
+                            _Section(
+                              key: _privacyKey,
+                              wide: wide,
+                              child: ConstrainedBox(
+                                constraints:
+                                    BoxConstraints(minHeight: fullHeight),
+                                child: Align(
+                                  alignment: Alignment.center,
+                                  child: _ConditionsAndPrivacy(wide: wide),
+                                ),
+                              ),
+                            ),
+                            _WaveFooter(wide: wide),
+                          ],
                         ),
                       ),
-                      _Section(
-                        wide: wide,
-                        child: _Hero(
-                          wide: wide,
-                          onCreate: _openRegister,
-                          onSignIn: _openLogin,
-                        ),
-                      ),
-                      _Section(
-                        key: _howKey,
-                        wide: wide,
-                        child: _Steps(wide: wide),
-                      ),
-                      _Section(
-                        key: _privacyKey,
-                        wide: wide,
-                        child: _ConditionsAndPrivacy(wide: wide),
-                      ),
-                      // NEW: layered waves at the bottom of the page
-                      _WaveFooter(wide: wide),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             );
@@ -129,7 +190,36 @@ ButtonStyle _outlineStyle() => OutlinedButton.styleFrom(
   padding: const EdgeInsets.symmetric(horizontal: 24),
   side: const BorderSide(color: _kOutline),
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-  textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+).copyWith(
+  foregroundColor: WidgetStateProperty.resolveWith<Color?>(
+    (states) => states.contains(WidgetState.hovered) ? _kGreen : _kText,
+  ),
+  side: WidgetStateProperty.resolveWith<BorderSide?>(
+    (states) => BorderSide(
+      color: states.contains(WidgetState.hovered) ? _kGreen : _kOutline,
+    ),
+  ),
+);
+
+/// Header buttons: filled forest green with white text on hover/focus.
+ButtonStyle _navStyle() => TextButton.styleFrom(
+  foregroundColor: _kMuted,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+).copyWith(
+  backgroundColor: WidgetStateProperty.resolveWith<Color?>(
+    (states) => states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.focused)
+        ? _kGreen
+        : Colors.transparent,
+  ),
+  foregroundColor: WidgetStateProperty.resolveWith<Color?>(
+    (states) => states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.focused)
+        ? Colors.white
+        : _kMuted,
+  ),
+  overlayColor: WidgetStateProperty.all(Colors.transparent),
 );
 
 /// Centers content at a readable max width with responsive side padding.
@@ -168,6 +258,7 @@ class _Section extends StatelessWidget {
 class _Header extends StatelessWidget {
   const _Header({
     required this.wide,
+    required this.onHome,
     required this.onHow,
     required this.onPrivacy,
     required this.onSignIn,
@@ -175,6 +266,7 @@ class _Header extends StatelessWidget {
 
   final bool wide;
   final VoidCallback onHow;
+  final VoidCallback onHome;
   final VoidCallback onPrivacy;
   final VoidCallback onSignIn;
 
@@ -191,7 +283,7 @@ class _Header extends StatelessWidget {
         children: [
           Image.asset(
             'assets/images/logo.png',
-            height: wide ? 44 : 38,
+            height: wide ? 50 : 40,
             excludeFromSemantics: true,
           ),
           const SizedBox(width: 10),
@@ -213,20 +305,25 @@ class _Header extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                height: 1.0,
+                height: 1.10,
               ),
             ),
           ),
           const Spacer(),
           if (wide) ...[
             TextButton(
+              onPressed: onHome,
+              style: _navStyle(),
+              child: const Text('Home'),
+            ),
+            TextButton(
               onPressed: onHow,
-              style: TextButton.styleFrom(foregroundColor: _kMuted),
+              style: _navStyle(),
               child: const Text('How it works'),
             ),
             TextButton(
               onPressed: onPrivacy,
-              style: TextButton.styleFrom(foregroundColor: _kMuted),
+              style: _navStyle(),
               child: const Text('Privacy'),
             ),
             const SizedBox(width: 12),
@@ -236,10 +333,12 @@ class _Header extends StatelessWidget {
               tooltip: 'Menu',
               color: _kBg,
               onSelected: (value) {
+                if (value == 'home') onHome();
                 if (value == 'how') onHow();
                 if (value == 'privacy') onPrivacy();
               },
               itemBuilder: (context) => const [
+                PopupMenuItem(value: 'home', child: Text('Home')),
                 PopupMenuItem(value: 'how', child: Text('How it works')),
                 PopupMenuItem(value: 'privacy', child: Text('Privacy')),
               ],
@@ -362,24 +461,24 @@ class _SampleCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Sample result', style: mutedSmall),
-              Text('Preview only', style: mutedSmall),
             ],
           ),
           const SizedBox(height: 16),
-          Container(
-            height: 150,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: _kPhoto,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.image_outlined, color: _kMuted),
-                SizedBox(width: 8),
-                Text('Your bean photo', style: TextStyle(color: _kMuted)),
-              ],
+                    ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              height: 150,
+              width: double.infinity,
+              child: Image.asset(
+                'assets/images/sample_bean.png',
+                fit: BoxFit.cover,
+                semanticLabel: 'Sample coffee bean photo',
+                // If the file is missing, show the old placeholder instead.
+                errorBuilder: (context, error, stackTrace) => Container(
+                  color: _kPhoto,
+                  alignment: Alignment.center
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 20),

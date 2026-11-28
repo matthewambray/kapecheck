@@ -23,8 +23,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _agreedToTerms = false;
   bool _isLoading = false;
   String? _errorMessage;
-  bool _obscurePassword = true;
   bool _obscureConfirm = true;
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -268,12 +268,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         hint: 'e.g., johndoe123',
                         icon: Icons.alternate_email,
                       ),
-                      _buildField(
+                        _buildField(
                         controller: _passwordController,
                         label: 'Password',
-                        helper: 'At least 8 characters, with at least one letter and one number.',
+                        helper: 'At least 8 characters, with at least one uppercase letter and a number.',
                         icon: Icons.lock_outline,
-                        obscure: true,
+                        obscure: _obscurePassword,
+                        onToggleObscure: () =>
+                            setState(() => _obscurePassword = !_obscurePassword),
                       ),
                       _buildField(
                         controller: _confirmPasswordController,
