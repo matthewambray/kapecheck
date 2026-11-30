@@ -5,6 +5,7 @@ backend/__pycache__/
 *.pyc
 backend/.env
 backend/uploads/
+.env.example
 
 # --- Flutter frontend ---
 frontend/.dart_tool/
